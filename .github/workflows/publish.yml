@@ -18,13 +18,13 @@ jobs:
           node-version: 22
       - run: unzip -q christmas-site-source.zip -d site
       - run: npm install
-        working-directory: site
+        working-directory: site/site-source
       - run: npm run build
-        working-directory: site
+        working-directory: site/site-source
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site/dist
+          path: site/site-source/dist
   deploy:
     needs: build
     runs-on: ubuntu-latest
