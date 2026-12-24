@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>年年有雪，年年有你</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050b1c;color:#fff}
+body{font-family:system-ui,"Microsoft YaHei",sans-serif}canvas{display:block;width:100%;height:100%}
+nav{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:8px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .8s}
+body.show-scene nav{opacity:1;pointer-events:auto}
+canvas{opacity:0;transition:opacity 1.2s}
+body.show-scene canvas{opacity:1}
+button{border:1px solid #ffffff35;background:#101d36bd;color:#eee4cb;border-radius:30px;padding:9px 17px;font:inherit;font-size:13px;cursor:pointer;backdrop-filter:blur(10px)}
+button:focus-visible{outline:2px solid gold}button:hover{background:#293857}
+#intro{position:fixed;inset:0;z-index:5;display:grid;place-items:center;overflow:hidden;background:
+radial-gradient(ellipse at 50% 10%,#5b7190 0,transparent 38%),
+radial-gradient(ellipse at 80% 18%,#d5b5762a 0,transparent 23%),
+radial-gradient(ellipse at 18% 18%,#597b8a35 0,transparent 24%),
+linear-gradient(180deg,#142238 0,#26344a 48%,#090f1e 100%);transition:opacity .9s}
+#intro:before{content:"";position:absolute;inset:0;opacity:.48;pointer-events:none;background-image:
+radial-gradient(2px 2px at 8% 14%,#fff 98%,transparent),
+radial-gradient(1px 1px at 21% 36%,#fff 98%,transparent),
+radial-gradient(2px 2px at 78% 22%,#fff 98%,transparent),
+radial-gradient(1px 1px at 89% 44%,#fff 98%,transparent),
+radial-gradient(1px 1px at 66% 8%,#fff 98%,transparent);
+background-size:180px 150px,230px 180px,210px 170px,190px 160px,250px 190px}
+#intro:after{content:"";position:absolute;z-index:0;top:0;left:0;right:0;height:clamp(96px,17vw,210px);
+background:linear-gradient(180deg,rgba(8,15,29,.02),rgba(10,17,31,.08) 58%,#10192b 100%),url("scroll-night-banner.png") center 48%/cover no-repeat;
+opacity:.9;pointer-events:none}
+#intro.closed{opacity:0;pointer-events:none}
+#scroll{position:relative;width:min(760px,calc(100vw - 46px));height:min(690px,78vh);min-height:440px;display:grid;place-items:center;
+background:
+radial-gradient(ellipse at 50% 28%,rgba(64,153,157,.27),transparent 46%),
+radial-gradient(ellipse at 80% 72%,rgba(107,83,164,.18),transparent 38%),
+radial-gradient(circle at 14% 24%,#e1f6ffae 0 1px,transparent 2px),
+radial-gradient(circle at 77% 72%,#8dd9e875 0 1px,transparent 2px),
+radial-gradient(circle at 62% 18%,#e8f8ff9c 0 1px,transparent 2px),
+linear-gradient(100deg,#263954 0,#101e36 6%,#122744 34%,#0c1930 68%,#142b43 92%,#344b60 100%);
+background-size:auto,auto,47px 53px,61px 59px,73px 67px,auto;
+border:1px solid #9ddce866;border-radius:14px;box-shadow:0 28px 90px #0009,inset 0 0 40px #8ed8e324,0 0 36px #6dd5db2b;
+transform:scaleX(0);animation:unroll 1.8s cubic-bezier(.18,.8,.2,1) .15s forwards;overflow:visible;z-index:1}
+#scroll:before,#scroll:after{content:"";position:absolute;top:-10px;bottom:-10px;width:25px;border-radius:15px;background:linear-gradient(90deg,#10223a,#789eae 30%,#d1e6e8 48%,#5a8394 68%,#172b43);box-shadow:0 7px 16px #0008,0 0 13px #7ad4dc55}
+#scroll:before{left:-12px}#scroll:after{right:-12px}
+.corner{position:absolute;z-index:2;font-size:clamp(26px,5vw,42px);line-height:1;filter:drop-shadow(0 3px 4px #17251f88);pointer-events:none}
+.cornerArt{position:absolute;z-index:2;width:clamp(125px,21vw,190px);height:auto;filter:drop-shadow(0 5px 5px #18271970);pointer-events:none}
+.cornerArt.tl{top:5px;left:5px}.cornerArt.tr{top:5px;right:5px;transform:scaleX(-1)}
+.cornerArt.bl{bottom:5px;left:5px;transform:scaleY(-1)}.cornerArt.br{bottom:5px;right:5px;transform:scale(-1)}
+.bellArt{position:absolute;z-index:3;width:36px;height:44px;filter:drop-shadow(0 4px 4px #583d2670)}
+.bellArt.left{top:64px;left:76px}.bellArt.right{top:64px;right:76px}
+#scrollContentFrame{position:absolute;inset:20px 24px;border:1px solid #9bdbe24a;border-radius:8px;pointer-events:none;box-shadow:inset 0 0 35px #b1eaff0b}
+#scrollContentFrame:before,#scrollContentFrame:after{content:"✦";position:absolute;color:#b7edf0;font-size:15px;text-shadow:0 0 9px #79e1e6}
+#scrollContentFrame:before{top:8px;left:10px}#scrollContentFrame:after{right:10px;bottom:8px}
+@keyframes unroll{to{transform:scaleX(1)}}
+#introContent{width:min(540px,82%);text-align:center;color:#eaf4f0;opacity:0;animation:inkIn 1s ease 1.5s forwards}
+@keyframes inkIn{to{opacity:1}}
+.pageMark{font-size:13px;letter-spacing:.35em;color:#a9d9dd}
+#intro h1{font-family:"Songti SC","Noto Serif CJK SC",serif;font-size:clamp(34px,7vw,58px);font-weight:500;letter-spacing:.18em;margin:22px 0 12px;color:#f2f5e9;text-shadow:0 0 22px #a9efe8a1,0 2px #081526}
+.introRule{height:1px;width:56%;margin:20px auto;background:linear-gradient(90deg,transparent,#91d8d6,transparent);box-shadow:0 0 9px #7be8e5}
+#intro p{font-family:"Songti SC","Noto Serif CJK SC",serif;font-size:clamp(16px,2.4vw,21px);line-height:2.1;letter-spacing:.08em;margin:0 auto 28px;max-width:500px;color:#d9e9e8;text-shadow:0 1px 5px #051020}
+#openSecond{border:1px solid #80cfd0;background:linear-gradient(135deg,#174c56,#1c354d 55%,#493c65);color:#f1f5df;border-radius:5px;padding:12px 26px;font-size:16px;letter-spacing:.14em;box-shadow:0 4px 16px #020b1c99,0 0 14px #4cb8bf45}
+#openSecond:hover{background:linear-gradient(135deg,#246d70,#315170 55%,#594878)}
+.introSign{margin-top:22px;font-size:13px;color:#a8cdd0;letter-spacing:.18em}
+#pageTwo{position:fixed;inset:0;z-index:4;background:#050711;display:none}
+#pageTwo.active{display:block}
+#referenceFrame{display:block;width:100%;height:100%;border:0;background:#050711}
+#pageThree{position:fixed;inset:0;z-index:4;background:#050711;display:none}
+#pageThree.active{display:block}
+#giftVideo{display:block;width:min(86vw,980px);max-height:76vh;aspect-ratio:16/9;object-fit:contain;
+background:#02050a;border:1px solid #9bdeed80;border-radius:16px;box-shadow:0 0 35px #65d7dc2b,0 22px 80px #000b}
+.videoHeading{position:absolute;top:7vh;text-align:center;color:#e7f5ed;letter-spacing:.2em;text-shadow:0 0 18px #86e8e3}
+.pageNav{position:fixed;z-index:6;left:16px;bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center}
+.pageNav button{background:#111827d9;border-color:#d5bd8066;color:#fff0cf;box-shadow:0 4px 18px #0007}
+.sourceCredit{position:fixed;right:12px;bottom:max(15px,env(safe-area-inset-bottom));z-index:6;color:#ddd2b8;background:#0b1029c9;border:1px solid #ddcb8955;border-radius:20px;padding:7px 12px;font-size:12px}
+</style>
+<section id="intro" aria-label="圣诞祝福第一页">
+  <div id="scroll">
+    <div id="scrollContentFrame"></div>
+    <svg class="cornerArt tl" viewBox="0 0 190 130" aria-hidden="true">
+      <path d="M8 9C46 23 62 49 116 58" fill="none" stroke="#244c39" stroke-width="5" stroke-linecap="round"/>
+      <g fill="#477b51" stroke="#9bc47c" stroke-width="1">
+        <path d="M23 18Q20 2 10 4Q12 18 23 18M35 25Q34 7 24 7Q25 21 35 25M47 33Q47 15 37 14Q37 29 47 33M59 40Q62 22 51 20Q50 35 59 40M71 47Q76 31 65 27Q63 42 71 47M83 52Q91 37 80 32Q76 46 83 52"/>
+      </g>
+      <path d="M34 43C45 34 59 38 73 46C88 55 101 55 113 47C122 41 130 35 140 38C134 45 130 50 124 56C113 68 100 72 86 66C73 61 63 51 51 49C45 48 40 50 36 54C45 54 52 59 56 66C45 64 37 56 34 43Z" fill="#a5212c" stroke="#ef8c75" stroke-width="2"/>
+      <path d="M43 43C55 42 66 48 78 55C92 63 104 64 116 55" fill="none" stroke="#ffc0a0" stroke-width="2" opacity=".8"/>
+      <path d="M20 9L16 2M35 20L31 12M51 30L48 22M67 39L64 30M82 46L80 38" stroke="#d2e4a0" stroke-width="2" stroke-linecap="round"/>
+    <g aria-hidden="true">
+<path d="M12 49Q3 37 10 30Q17 34 16 43Q19 31 28 32Q31 40 20 48Q31 39 38 44Q37 53 23 55Q16 54 12 49Z" fill="#315e3e" stroke="#9bc47c" stroke-width="1.5"/>
+<circle cx="18" cy="47" r="4.2" fill="#bd3341" stroke="#f5b07d" stroke-width="1"/><circle cx="27" cy="48" r="3.6" fill="#d94a4c" stroke="#ffd29a" stroke-width="1"/><circle cx="23" cy="40" r="3.2" fill="#b9253b" stroke="#f5b07d" stroke-width="1"/>
+<path d="M145 14l2.8 8.2 8.2 2.8-8.2 2.8-2.8 8.2-2.8-8.2-8.2-2.8 8.2-2.8Z" fill="#f2d78e" stroke="#fff0bf" stroke-width="1"/>
+<circle cx="145" cy="26" r="2" fill="#fff9d8"/>
+<path d="M151 53v18m-8-14 16 10m0-10-16 10m8-18-2 4m2-4 2 4m-10 4 4 1m12-1-4 1m-12 9 4-1m12 1-4-1m-6 7-2-4m2 4 2-4" stroke="#a9dfea" stroke-width="1.2" stroke-linecap="round"/>
+<circle cx="151" cy="62" r="1.8" fill="#e4f7ff"/>
+</g>
+</svg>
+    <svg class="cornerArt tr" viewBox="0 0 190 130" aria-hidden="true">
+      <path d="M8 9C46 23 62 49 116 58" fill="none" stroke="#244c39" stroke-width="5" stroke-linecap="round"/>
+      <g fill="#477b51" stroke="#9bc47c" stroke-width="1">
+        <path d="M23 18Q20 2 10 4Q12 18 23 18M35 25Q34 7 24 7Q25 21 35 25M47 33Q47 15 37 14Q37 29 47 33M59 40Q62 22 51 20Q50 35 59 40M71 47Q76 31 65 27Q63 42 71 47M83 52Q91 37 80 32Q76 46 83 52"/>
+      </g>
+      <path d="M34 43C45 34 59 38 73 46C88 55 101 55 113 47C122 41 130 35 140 38C134 45 130 50 124 56C113 68 100 72 86 66C73 61 63 51 51 49C45 48 40 50 36 54C45 54 52 59 56 66C45 64 37 56 34 43Z" fill="#a5212c" stroke="#ef8c75" stroke-width="2"/>
+      <path d="M43 43C55 42 66 48 78 55C92 63 104 64 116 55" fill="none" stroke="#ffc0a0" stroke-width="2" opacity=".8"/>
+      <path d="M20 9L16 2M35 20L31 12M51 30L48 22M67 39L64 30M82 46L80 38" stroke="#d2e4a0" stroke-width="2" stroke-linecap="round"/>
+    <g aria-hidden="true">
+<path d="M12 49Q3 37 10 30Q17 34 16 43Q19 31 28 32Q31 40 20 48Q31 39 38 44Q37 53 23 55Q16 54 12 49Z" fill="#315e3e" stroke="#9bc47c" stroke-width="1.5"/>
+<circle cx="18" cy="47" r="4.2" fill="#bd3341" stroke="#f5b07d" stroke-width="1"/><circle cx="27" cy="48" r="3.6" fill="#d94a4c" stroke="#ffd29a" stroke-width="1"/><circle cx="23" cy="40" r="3.2" fill="#b9253b" stroke="#f5b07d" stroke-width="1"/>
+<path d="M145 14l2.8 8.2 8.2 2.8-8.2 2.8-2.8 8.2-2.8-8.2-8.2-2.8 8.2-2.8Z" fill="#f2d78e" stroke="#fff0bf" stroke-width="1"/>
+<circle cx="145" cy="26" r="2" fill="#fff9d8"/>
+<path d="M151 53v18m-8-14 16 10m0-10-16 10m8-18-2 4m2-4 2 4m-10 4 4 1m12-1-4 1m-12 9 4-1m12 1-4-1m-6 7-2-4m2 4 2-4" stroke="#a9dfea" stroke-width="1.2" stroke-linecap="round"/>
+<circle cx="151" cy="62" r="1.8" fill="#e4f7ff"/>
+</g>
+</svg>
+    <svg class="cornerArt bl" viewBox="0 0 190 130" aria-hidden="true">
+      <path d="M8 9C46 23 62 49 116 58" fill="none" stroke="#244c39" stroke-width="5" stroke-linecap="round"/>
+      <g fill="#477b51" stroke="#9bc47c" stroke-width="1"><path d="M23 18Q20 2 10 4Q12 18 23 18M35 25Q34 7 24 7Q25 21 35 25M47 33Q47 15 37 14Q37 29 47 33M59 40Q62 22 51 20Q50 35 59 40M71 47Q76 31 65 27Q63 42 71 47M83 52Q91 37 80 32Q76 46 83 52"/></g>
+      <path d="M34 43C45 34 59 38 73 46C88 55 101 55 113 47C122 41 130 35 140 38C134 45 130 50 124 56C113 68 100 72 86 66C73 61 63 51 51 49C45 48 40 50 36 54C45 54 52 59 56 66C45 64 37 56 34 43Z" fill="#a5212c" stroke="#ef8c75" stroke-width="2"/>
+      <path d="M43 43C55 42 66 48 78 55C92 63 104 64 116 55" fill="none" stroke="#ffc0a0" stroke-width="2" opacity=".8"/>
+    <g aria-hidden="true">
+<path d="M12 49Q3 37 10 30Q17 34 16 43Q19 31 28 32Q31 40 20 48Q31 39 38 44Q37 53 23 55Q16 54 12 49Z" fill="#315e3e" stroke="#9bc47c" stroke-width="1.5"/>
+<circle cx="18" cy="47" r="4.2" fill="#bd3341" stroke="#f5b07d" stroke-width="1"/><circle cx="27" cy="48" r="3.6" fill="#d94a4c" stroke="#ffd29a" stroke-width="1"/><circle cx="23" cy="40" r="3.2" fill="#b9253b" stroke="#f5b07d" stroke-width="1"/>
+<path d="M145 14l2.8 8.2 8.2 2.8-8.2 2.8-2.8 8.2-2.8-8.2-8.2-2.8 8.2-2.8Z" fill="#f2d78e" stroke="#fff0bf" stroke-width="1"/>
+<circle cx="145" cy="26" r="2" fill="#fff9d8"/>
+<path d="M151 53v18m-8-14 16 10m0-10-16 10m8-18-2 4m2-4 2 4m-10 4 4 1m12-1-4 1m-12 9 4-1m12 1-4-1m-6 7-2-4m2 4 2-4" stroke="#a9dfea" stroke-width="1.2" stroke-linecap="round"/>
+<circle cx="151" cy="62" r="1.8" fill="#e4f7ff"/>
+</g>
+</svg>
+    <svg class="cornerArt br" viewBox="0 0 190 130" aria-hidden="true">
+      <path d="M8 9C46 23 62 49 116 58" fill="none" stroke="#244c39" stroke-width="5" stroke-linecap="round"/>
+      <g fill="#477b51" stroke="#9bc47c" stroke-width="1"><path d="M23 18Q20 2 10 4Q12 18 23 18M35 25Q34 7 24 7Q25 21 35 25M47 33Q47 15 37 14Q37 29 47 33M59 40Q62 22 51 20Q50 35 59 40M71 47Q76 31 65 27Q63 42 71 47M83 52Q91 37 80 32Q76 46 83 52"/></g>
+      <path d="M34 43C45 34 59 38 73 46C88 55 101 55 113 47C122 41 130 35 140 38C134 45 130 50 124 56C113 68 100 72 86 66C73 61 63 51 51 49C45 48 40 50 36 54C45 54 52 59 56 66C45 64 37 56 34 43Z" fill="#a5212c" stroke="#ef8c75" stroke-width="2"/>
+      <path d="M43 43C55 42 66 48 78 55C92 63 104 64 116 55" fill="none" stroke="#ffc0a0" stroke-width="2" opacity=".8"/>
+    <g aria-hidden="true">
+<path d="M12 49Q3 37 10 30Q17 34 16 43Q19 31 28 32Q31 40 20 48Q31 39 38 44Q37 53 23 55Q16 54 12 49Z" fill="#315e3e" stroke="#9bc47c" stroke-width="1.5"/>
+<circle cx="18" cy="47" r="4.2" fill="#bd3341" stroke="#f5b07d" stroke-width="1"/><circle cx="27" cy="48" r="3.6" fill="#d94a4c" stroke="#ffd29a" stroke-width="1"/><circle cx="23" cy="40" r="3.2" fill="#b9253b" stroke="#f5b07d" stroke-width="1"/>
+<path d="M145 14l2.8 8.2 8.2 2.8-8.2 2.8-2.8 8.2-2.8-8.2-8.2-2.8 8.2-2.8Z" fill="#f2d78e" stroke="#fff0bf" stroke-width="1"/>
+<circle cx="145" cy="26" r="2" fill="#fff9d8"/>
+<path d="M151 53v18m-8-14 16 10m0-10-16 10m8-18-2 4m2-4 2 4m-10 4 4 1m12-1-4 1m-12 9 4-1m12 1-4-1m-6 7-2-4m2 4 2-4" stroke="#a9dfea" stroke-width="1.2" stroke-linecap="round"/>
+<circle cx="151" cy="62" r="1.8" fill="#e4f7ff"/>
+</g>
+</svg>
+    <svg class="bellArt left" viewBox="0 0 40 48" aria-hidden="true"><defs><linearGradient id="goldBell" x2="1" y2="1"><stop stop-color="#fff0b5"/><stop offset=".45" stop-color="#d69b3f"/><stop offset="1" stop-color="#87551f"/></linearGradient></defs><path d="M20 5c-7 0-10 6-10 14 0 8-4 13-6 16h32c-2-3-6-8-6-16C30 11 27 5 20 5Z" fill="url(#goldBell)" stroke="#825822" stroke-width="1.5"/><path d="M13 10c2-3 5-4 8-4" fill="none" stroke="#fff5d4" stroke-width="2"/><path d="M7 36h26" stroke="#79501f" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="41" r="3" fill="#b77b28"/><path d="M20 2v4" stroke="#d5a24d" stroke-width="3" stroke-linecap="round"/></svg>
+    <svg class="bellArt right" viewBox="0 0 40 48" aria-hidden="true"><defs><linearGradient id="goldBell2" x2="1" y2="1"><stop stop-color="#fff0b5"/><stop offset=".45" stop-color="#d69b3f"/><stop offset="1" stop-color="#87551f"/></linearGradient></defs><path d="M20 5c-7 0-10 6-10 14 0 8-4 13-6 16h32c-2-3-6-8-6-16C30 11 27 5 20 5Z" fill="url(#goldBell2)" stroke="#825822" stroke-width="1.5"/><path d="M13 10c2-3 5-4 8-4" fill="none" stroke="#fff5d4" stroke-width="2"/><path d="M7 36h26" stroke="#79501f" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="41" r="3" fill="#b77b28"/><path d="M20 2v4" stroke="#d5a24d" stroke-width="3" stroke-linecap="round"/></svg>
+    <div id="introContent">
+      <div class="pageMark">冬日书卷　·　01 / 02</div>
+      <h1>雪夜寄语</h1>
+      <div class="introRule"></div>
+      <p>当第一片雪花落下，灯火便有了归处。<br>愿这片星河与这棵圣诞树，<br>替我把心意轻轻送到你身边。<br>翻开下一页，收下这份冬日祝福。</p>
+      <button id="openSecond">展开第二页　→</button>
+      <div class="introSign">写给王鑫 · 圣诞夜</div>
+    </div>
+  </div>
+</section>
+<section id="pageTwo" aria-label="第二页 圣诞视频">
+  <div class="videoHeading">冬日心意 · 02 / 03</div>
+  <video id="giftVideo" controls playsinline preload="metadata">
+    <source src="christmas-video.mp4" type="video/mp4">
+    你的浏览器暂不支持播放此视频。
+  </video>
+  <div class="pageNav"><button id="backToIntro">← 返回第一页</button><button id="openThird">进入第三页：极光圣诞树 →</button></div>
+</section>
+<section id="pageThree" aria-label="第三页 Aurora Noël 极光圣诞树">
+  <iframe id="referenceFrame" title="Aurora Noël 极光下的 3D 交互圣诞树"
+    allow="autoplay 'none'; camera 'none'; microphone 'none'; fullscreen"
+    referrerpolicy="no-referrer"></iframe>
+  <div class="pageNav"><button id="backToSecond">← 返回第二页</button></div>
+</section>
+
+<script>
+const intro=document.querySelector('#intro');
+const pageTwo=document.querySelector('#pageTwo');
+const pageThree=document.querySelector('#pageThree');
+const frame=document.querySelector('#referenceFrame');
+document.querySelector('#openSecond').onclick=()=>{
+  pageTwo.classList.add('active');
+  intro.classList.add('closed');
+};
+document.querySelector('#backToIntro').onclick=()=>{
+  pageTwo.classList.remove('active');
+  document.querySelector('#giftVideo').pause();
+  intro.classList.remove('closed');
+};
+document.querySelector('#openThird').onclick=()=>{
+  document.querySelector('#giftVideo').pause();
+  pageTwo.classList.remove('active');
+  if(!frame.src || frame.src==='about:blank') frame.src='https://aurora-noel.pages.dev/';
+  pageThree.classList.add('active');
+};
+document.querySelector('#backToSecond').onclick=()=>{
+  pageThree.classList.remove('active');
+  pageTwo.classList.add('active');
+};
+</script>
+</html>
